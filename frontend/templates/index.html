@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Books - LibraryApp{% endblock %}
+{% block content %}
+<h2 id="page-title">Books</h2>
+{% if error %}<div id="error" class="msg error">{{ error }}</div>{% endif %}
+
+<table id="books-table">
+  <thead><tr><th>#</th><th>Title</th><th>Author</th><th>Copies available</th></tr></thead>
+  <tbody>
+  {% for b in books %}
+    <tr class="book-row" data-id="{{ b.id }}">
+      <td>{{ b.id }}</td><td class="title">{{ b.title }}</td><td>{{ b.author }}</td>
+      <td class="copies" id="copies-{{ b.id }}">{{ b.copies }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h3>Borrow a book</h3>
+<form id="borrow-form" method="post" action="/borrow">
+  <label for="book">Book</label>
+  <select id="book" name="book_id">
+    {% for b in books %}<option value="{{ b.id }}">{{ b.title }}</option>{% endfor %}
+  </select>
+  <label for="member">Member name</label>
+  <input id="member" name="member" required>
+  <label for="quantity">Copies (1-3)</label>
+  <input id="quantity" name="quantity" type="number" min="1" max="3" value="1">
+  <button id="submit" type="submit">Borrow</button>
+</form>
+{% endblock %}

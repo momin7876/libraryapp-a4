@@ -1,0 +1,7 @@
+# Keep Linux line endings so scripts work on EC2 even when edited on Windows
+*.sh        text eol=lf
+*.py        text eol=lf
+*.yaml      text eol=lf
+*.yml       text eol=lf
+Jenkinsfile text eol=lf
+Dockerfile  text eol=lf

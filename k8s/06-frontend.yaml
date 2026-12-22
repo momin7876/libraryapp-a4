@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: library
+  labels: { app: frontend, app.kubernetes.io/part-of: libraryapp }
+spec:
+  replicas: 2            # starting value; the HPA then keeps it between 1 and 7
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1          # start one new pod at a time
+      maxUnavailable: 0    # never go below the desired number of ready pods
+  selector:
+    matchLabels: { app: frontend }
+  template:
+    metadata:
+      labels: { app: frontend, app.kubernetes.io/part-of: libraryapp }
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: frontend
+          image: libraryapp-frontend:a4
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 5000
+          env:
+            - name: CATALOG_URL
+              value: http://catalog-service:5001
+            - name: BORROW_URL
+              value: http://borrow-service:5002
+          readinessProbe:
+            httpGet: { path: /health, port: 5000 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /health, port: 5000 }
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          lifecycle:
+            preStop:
+              # wait a moment so the Service stops sending traffic before the pod exits
+              exec: { command: ["sh", "-c", "sleep 5"] }
+          resources:
+            # the HPA measures memory use as a percentage of this request
+            requests: { cpu: 50m, memory: 150Mi }
+            limits: { cpu: 500m, memory: 400Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: library
+  labels: { app: frontend, app.kubernetes.io/part-of: libraryapp }
+spec:
+  type: NodePort
+  selector: { app: frontend }
+  ports:
+    - name: http
+      port: 5000
+      targetPort: 5000
+      nodePort: 30080

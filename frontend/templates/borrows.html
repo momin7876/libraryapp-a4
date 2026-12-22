@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Borrows - LibraryApp{% endblock %}
+{% block content %}
+<h2 id="page-title">Borrows</h2>
+{% if ok %}<div id="success" class="msg success">Book borrowed successfully.</div>{% endif %}
+{% if error %}<div id="error" class="msg error">{{ error }}</div>{% endif %}
+
+<table id="borrows-table">
+  <thead><tr><th>#</th><th>Book</th><th>Member</th><th>Copies</th><th>Time (UTC)</th></tr></thead>
+  <tbody>
+  {% for b in borrows %}
+    <tr class="borrow-row">
+      <td>{{ b.id }}</td><td>{{ b.book_title }}</td><td class="member">{{ b.member }}</td>
+      <td>{{ b.quantity }}</td><td>{{ b.created_at }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5">No borrows yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

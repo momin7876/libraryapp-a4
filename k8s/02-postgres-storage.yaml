@@ -1,0 +1,30 @@
+# 1 GiB PersistentVolume on the Minikube node + the claim PostgreSQL uses.
+# Retain: the data is kept even if the claim is deleted.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: library-postgres-pv
+  labels:
+    app.kubernetes.io/part-of: libraryapp
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes: ["ReadWriteOnce"]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: manual
+  hostPath:
+    path: /data/library-postgres
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pvc
+  namespace: library
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: manual
+  volumeName: library-postgres-pv
+  resources:
+    requests:
+      storage: 1Gi

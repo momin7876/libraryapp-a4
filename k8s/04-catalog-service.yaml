@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog-service
+  namespace: library
+  labels: { app: catalog-service, app.kubernetes.io/part-of: libraryapp }
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1          # start one new pod at a time
+      maxUnavailable: 0    # never go below the desired number of ready pods
+  selector:
+    matchLabels: { app: catalog-service }
+  template:
+    metadata:
+      labels: { app: catalog-service, app.kubernetes.io/part-of: libraryapp }
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: catalog-service
+          image: libraryapp-catalog-service:a4
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 5001
+          env:
+            - name: DATABASE_URL
+              valueFrom: { secretKeyRef: { name: db-credentials, key: DATABASE_URL } }
+          readinessProbe:
+            httpGet: { path: /health, port: 5001 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /health, port: 5001 }
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          lifecycle:
+            preStop:
+              # wait a moment so the Service stops sending traffic before the pod exits
+              exec: { command: ["sh", "-c", "sleep 5"] }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalog-service
+  namespace: library
+  labels: { app: catalog-service, app.kubernetes.io/part-of: libraryapp }
+spec:
+  type: ClusterIP
+  selector: { app: catalog-service }
+  ports:
+    - name: http
+      port: 5001
+      targetPort: 5001

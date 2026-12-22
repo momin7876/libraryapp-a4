@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv*/
+*.db
+.pytest_cache/
+reports/
+results/
+functional-tests/reports/*
+functional-tests/screenshots/*
+!functional-tests/reports/.gitkeep
+!functional-tests/screenshots/.gitkeep
+.env
